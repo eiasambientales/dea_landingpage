@@ -11,9 +11,10 @@ import { searchLocation } from '@/services/nominatim';
 
 interface CardSearchProps {
   onCardSelect: (card: TrelloCard | null) => void;
+  selectedCard: TrelloCard | null;
 }
 
-export default function CardSearch({ onCardSelect }: CardSearchProps) {
+export default function CardSearch({ onCardSelect, selectedCard }: CardSearchProps) {
   const [allCards, setAllCards] = useState<TrelloCard[]>([]);
   const [query, setQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
@@ -39,6 +40,14 @@ export default function CardSearch({ onCardSelect }: CardSearchProps) {
     fetchAllCards();
   }, [toast]);
 
+  useEffect(() => {
+    if (selectedCard) {
+      setQuery(selectedCard.name);
+    } else {
+      setQuery('');
+    }
+  }, [selectedCard]);
+
   const filteredCards = useMemo(() => {
     if (!query) return [];
     
@@ -52,7 +61,7 @@ export default function CardSearch({ onCardSelect }: CardSearchProps) {
 
   const handleSelect = (card: TrelloCard) => {
     onCardSelect(card);
-    setQuery('');
+    setQuery(card.name);
     setIsOpen(false);
   };
   
@@ -62,14 +71,14 @@ export default function CardSearch({ onCardSelect }: CardSearchProps) {
       const exactMatch = allCards.find(c => c.name.toLowerCase() === inputValue.toLowerCase());
       if (exactMatch) {
         onCardSelect(exactMatch);
+        setIsOpen(false);
       } else {
         onCardSelect(null);
-      }
-
-      if (inputValue.length > 0 && !isOpen && !exactMatch) {
-        setIsOpen(true);
-      } else if (inputValue.length === 0 && isOpen) {
-        setIsOpen(false);
+        if (inputValue.length > 0) {
+            setIsOpen(true);
+        } else {
+            setIsOpen(false);
+        }
       }
   }
   

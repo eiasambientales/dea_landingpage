@@ -121,7 +121,7 @@ export default function Home() {
               Departamento de Estudios Ambientales y Sociales
             </h1>
             <div className="flex items-center gap-2 w-full max-w-lg">
-              <CardSearch onCardSelect={handleCardSelect} />
+              <CardSearch onCardSelect={handleCardSelect} selectedCard={selectedCard} />
                {selectedCard && (
                 <Button variant="ghost" size="icon" onClick={handleClearSelection} className="text-primary-foreground hover:bg-primary/80">
                   <X className="h-5 w-5" />
