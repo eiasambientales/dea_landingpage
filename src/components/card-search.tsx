@@ -96,13 +96,29 @@ export default function CardSearch({ onCardSelect, selectedCard }: CardSearchPro
 
   const handleDownloadPdf = () => {
     const doc = new jsPDF();
-    doc.text('Lista de Tarjetas de Trello', 10, 10);
-    
-    const cardNames = allCards.map(card => card.name);
-    
     doc.setFontSize(10);
-    doc.text(cardNames.join('\n'), 10, 20);
-    
+    doc.text('Lista de Tarjetas de Trello', 10, 10);
+  
+    const cardNames = allCards.map(card => card.name);
+    const lineHeight = 7;
+    const margin = 10;
+    const pageHeight = doc.internal.pageSize.height;
+    let y = 20;
+  
+    cardNames.forEach(name => {
+      // Split text into lines that fit the page width
+      const lines = doc.splitTextToSize(name, doc.internal.pageSize.width - margin * 2);
+      
+      lines.forEach((line: string) => {
+        if (y + lineHeight > pageHeight - margin) {
+          doc.addPage();
+          y = margin;
+        }
+        doc.text(line, margin, y);
+        y += lineHeight;
+      });
+    });
+  
     doc.save('trello-cards.pdf');
   };
   
