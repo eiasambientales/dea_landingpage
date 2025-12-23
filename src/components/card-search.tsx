@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
 import { getAllCardsFromAllBoards, TrelloCard } from '@/services/trello';
 import { useToast } from '@/hooks/use-toast';
@@ -20,6 +20,7 @@ export default function CardSearch({ onCardSelect, selectedCard }: CardSearchPro
   const [isLoading, setIsLoading] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
   const { toast } = useToast();
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     async function fetchAllCards() {
@@ -49,15 +50,19 @@ export default function CardSearch({ onCardSelect, selectedCard }: CardSearchPro
   }, [selectedCard]);
 
   const filteredCards = useMemo(() => {
-    if (!query) return allCards;
-
-    const exactMatch = allCards.find(card => card.name.toLowerCase() === query.toLowerCase());
-    if (exactMatch && selectedCard?.name === exactMatch.name) return [];
-
-    return allCards.filter(card => 
-      card.name.toLowerCase().includes(query.toLowerCase())
-    );
-  }, [query, allCards, selectedCard]);
+    // If there is a query, filter cards
+    if (query && (!selectedCard || query !== selectedCard.name)) {
+      return allCards.filter(card => 
+        card.name.toLowerCase().includes(query.toLowerCase())
+      );
+    }
+    // If no query and popover is open, show all cards
+    if (isOpen) {
+        return allCards;
+    }
+    // Otherwise, return no cards
+    return [];
+  }, [query, allCards, selectedCard, isOpen]);
 
   const handleSelect = (card: TrelloCard) => {
     onCardSelect(card);
@@ -76,18 +81,23 @@ export default function CardSearch({ onCardSelect, selectedCard }: CardSearchPro
         setIsOpen(false);
       } else {
         onCardSelect(null);
-        setIsOpen(true);
+        if (!isOpen) {
+            setIsOpen(true);
+        }
       }
   }
 
   const handleFocus = () => {
-    setIsOpen(true);
+    if (!isOpen) {
+      setIsOpen(true);
+    }
   };
   
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
         <Textarea
+          ref={inputRef}
           value={query}
           onFocus={handleFocus}
           onChange={(e) => handleInputChange(e.target.value)}
@@ -108,7 +118,7 @@ export default function CardSearch({ onCardSelect, selectedCard }: CardSearchPro
                     key={card.id}
                     value={card.name}
                     onSelect={() => handleSelect(card)}
-                    className="cursor-pointer"
+                    className="cursor-pointer text-xs"
                   >
                     {card.name}
                   </CommandItem>
