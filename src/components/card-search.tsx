@@ -49,15 +49,15 @@ export default function CardSearch({ onCardSelect, selectedCard }: CardSearchPro
   }, [selectedCard]);
 
   const filteredCards = useMemo(() => {
-    if (!query) return [];
-    
+    if (!query) return allCards;
+
     const exactMatch = allCards.find(card => card.name.toLowerCase() === query.toLowerCase());
-    if (exactMatch) return [];
+    if (exactMatch && selectedCard?.name === exactMatch.name) return [];
 
     return allCards.filter(card => 
       card.name.toLowerCase().includes(query.toLowerCase())
     );
-  }, [query, allCards]);
+  }, [query, allCards, selectedCard]);
 
   const handleSelect = (card: TrelloCard) => {
     onCardSelect(card);
@@ -70,23 +70,26 @@ export default function CardSearch({ onCardSelect, selectedCard }: CardSearchPro
       
       const exactMatch = allCards.find(c => c.name.toLowerCase() === inputValue.toLowerCase());
       if (exactMatch) {
-        onCardSelect(exactMatch);
+        if (selectedCard?.id !== exactMatch.id) {
+          onCardSelect(exactMatch);
+        }
         setIsOpen(false);
       } else {
         onCardSelect(null);
-        if (inputValue.length > 0) {
-            setIsOpen(true);
-        } else {
-            setIsOpen(false);
-        }
+        setIsOpen(true);
       }
   }
+
+  const handleFocus = () => {
+    setIsOpen(true);
+  };
   
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
         <Textarea
           value={query}
+          onFocus={handleFocus}
           onChange={(e) => handleInputChange(e.target.value)}
           placeholder={isLoading ? 'Cargando tarjetas...' : 'Buscar una tarjeta...'}
           className="w-full bg-primary-foreground text-foreground"
