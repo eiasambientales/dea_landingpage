@@ -82,6 +82,8 @@ export default function Home() {
   const handleBoardButtonClick = () => {
     if (selectedCard) {
       window.open(selectedCard.url, '_blank');
+    } else {
+      window.open('https://trello.com/b/CgG4b3B0/proyectos-deas', '_blank');
     }
   };
   
